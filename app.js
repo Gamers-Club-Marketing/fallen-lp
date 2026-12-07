@@ -78,10 +78,19 @@
       row.appendChild(pts);
       return row;
     }
+    function slugify(s){
+      return String(s||'')
+        .normalize('NFD').replace(/[̀-ͯ]/g,'')
+        .replace(/[^a-zA-Z0-9]+/g,'-')
+        .replace(/^-+|-+$/g,'');
+    }
     function buildCard(m){
+      const teamAName=(m.teamA&&m.teamA.teamName)||'TBA';
+      const teamBName=(m.teamB&&m.teamB.teamName)||'TBA';
+      const tournName=(m.tournament&&m.tournament.tournamentName)||'DRAFT5';
       const a=document.createElement('a');
       a.className='match-card';
-      a.href='https://draft5.gg/partida/'+m.matchId;
+      a.href='https://draft5.gg/partida/'+m.matchId+'-'+slugify(teamAName)+'-vs-'+slugify(teamBName)+'-'+slugify(tournName);
       a.target='_blank';
       a.rel='noopener noreferrer';
       a.dataset.action='draft5_match';
@@ -90,7 +99,7 @@
       top.className='match-card-top';
       const tourn=document.createElement('span');
       tourn.className='match-tournament';
-      tourn.textContent=(m.tournament&&m.tournament.tournamentName)||'DRAFT5';
+      tourn.textContent=tournName;
       top.appendChild(tourn);
       const md=document.createElement('span');
       md.className='match-md';
