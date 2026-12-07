@@ -42,7 +42,7 @@
      O fetch vai para /d5/ same-origin, proxado pelo nginx para api.draft5.gg
      (a API nao envia CORS). Se falhar ou vier vazia, a secao fica oculta. */
   (function loadDraft5Matches(){
-    const section=document.getElementById('acompanhar');
+    const section=document.getElementById('draft5-content');
     const rail=document.getElementById('news-rail');
     if(!section||!rail)return;
     const wrap=rail.parentElement;
