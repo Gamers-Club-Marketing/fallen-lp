@@ -90,7 +90,7 @@
       top.className='match-card-top';
       const tourn=document.createElement('span');
       tourn.className='match-tournament';
-      tourn.textContent=(m.tournament&&m.tournament.tournamentName)||'Draft5';
+      tourn.textContent=(m.tournament&&m.tournament.tournamentName)||'DRAFT5';
       top.appendChild(tourn);
       const md=document.createElement('span');
       md.className='match-md';
