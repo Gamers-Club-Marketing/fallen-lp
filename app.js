@@ -38,6 +38,74 @@
   document.getElementById('close-tribute').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   dialog.addEventListener('close',()=>openDialog.focus());
+  /* Carrossel de noticias da Draft5 (PGL Major Singapore, tournament 1801).
+     O fetch vai para /d5/ same-origin, proxado pelo nginx para api.draft5.gg
+     (a API nao envia CORS). Se falhar ou vier vazia, a secao fica oculta. */
+  (function loadDraft5News(){
+    const section=document.getElementById('acompanhar');
+    const rail=document.getElementById('news-rail');
+    if(!section||!rail)return;
+    const TOURNAMENT='1801';
+    const MAX_CARDS=10;
+    const MIN_FILTERED=4;
+    function buildCard(item){
+      const article=document.createElement('article');
+      article.className='news-card';
+      const img=document.createElement('img');
+      img.src=item.postImage;
+      img.alt=item.postTitle||'';
+      img.loading='lazy';
+      img.decoding='async';
+      article.appendChild(img);
+      const body=document.createElement('div');
+      body.className='news-card-body';
+      const title=document.createElement('h3');
+      title.textContent=item.postTitle||'';
+      body.appendChild(title);
+      if(item.postExcerpt){
+        const excerpt=document.createElement('p');
+        excerpt.textContent=item.postExcerpt;
+        body.appendChild(excerpt);
+      }
+      if(item.postSlug){
+        const link=document.createElement('a');
+        link.className='news-more';
+        link.href='https://draft5.gg/noticia/'+encodeURIComponent(item.postSlug);
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.dataset.action='draft5_news';
+        link.dataset.placement='draft5';
+        link.textContent='Ver mais';
+        body.appendChild(link);
+      }
+      article.appendChild(body);
+      return article;
+    }
+    function render(items){
+      const filtered=items.filter(item=>{
+        const meta=item&&item.meta||{};
+        const tournaments=String(meta.post_tournaments||'').split(',').map(t=>t.trim());
+        return tournaments.indexOf(TOURNAMENT)!==-1;
+      });
+      const hasImage=item=>item&&item.postImage&&item.postTitle&&item.postSlug;
+      let cards=filtered.filter(hasImage).slice(0,MAX_CARDS);
+      if(cards.length<MIN_FILTERED){
+        const extra=items.filter(item=>hasImage(item)&&filtered.indexOf(item)===-1);
+        cards=cards.concat(extra.slice(0,MAX_CARDS-cards.length));
+      }
+      if(!cards.length)return;
+      cards.forEach(item=>rail.appendChild(buildCard(item)));
+      section.hidden=false;
+      rail.classList.add('is-visible');
+    }
+    fetch('/d5/news?page=1&amount=20',{headers:{Accept:'application/json'}})
+      .then(res=>{if(!res.ok)throw new Error('draft5 '+res.status);return res.json();})
+      .then(payload=>{
+        const items=payload&&payload.data&&payload.data.news;
+        if(Array.isArray(items))render(items);
+      })
+      .catch(()=>{section.hidden=true;});
+  })();
   if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
     document.documentElement.classList.add('js-ready');
     const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}});},{threshold:.08});
