@@ -22,7 +22,7 @@ Landing page estática e responsiva, desenvolvida a partir dos materiais forneci
 
 ## Integração
 
-Os CTAs externos apontam para `https://gamersclub.com.br/`. Substitua pelo endereço definitivo da ação ou das missões quando estiver definido. A URL `gamersclub.com.br/diadofico` que consta do KV é o endereço proposto da própria landing page, por isso não foi usada como destino de um botão que criaria um retorno à mesma página.
+O CTA "Jogar na Gamers Club" aponta para `https://gamersclub.com.br/missions` (destino definitivo das missões, definido em 07/12/2026). A logo do header segue para a home `https://gamersclub.com.br/`. A URL `gamersclub.com.br/diadofico` que consta do KV é o endereço proposto da própria landing page, por isso não foi usada como destino de um botão que criaria um retorno à mesma página.
 
 Os capítulos são apresentados como conteúdo editorial. Autenticação, progresso real e resgate das recompensas são feitos na plataforma da Gamers Club, sem simular uma integração nesta LP.
 
