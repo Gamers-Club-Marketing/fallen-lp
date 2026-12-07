@@ -38,70 +38,150 @@
   document.getElementById('close-tribute').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   dialog.addEventListener('close',()=>openDialog.focus());
-  /* Carrossel de noticias da Draft5 (PGL Major Singapore, tournament 1801).
+  /* Carrossel de partidas do PGL Major Singapore (tournament 1801) da Draft5.
      O fetch vai para /d5/ same-origin, proxado pelo nginx para api.draft5.gg
      (a API nao envia CORS). Se falhar ou vier vazia, a secao fica oculta. */
-  (function loadDraft5News(){
+  (function loadDraft5Matches(){
     const section=document.getElementById('acompanhar');
     const rail=document.getElementById('news-rail');
     if(!section||!rail)return;
-    const TOURNAMENT='1801';
+    const wrap=rail.parentElement;
     const MAX_CARDS=10;
-    const MIN_FILTERED=4;
-    function buildCard(item){
-      const article=document.createElement('article');
-      article.className='news-card';
-      const img=document.createElement('img');
-      img.src=item.postImage;
-      img.alt=item.postTitle||'';
-      img.loading='lazy';
-      img.decoding='async';
-      article.appendChild(img);
-      const body=document.createElement('div');
-      body.className='news-card-body';
-      const title=document.createElement('h3');
-      title.textContent=item.postTitle||'';
-      body.appendChild(title);
-      if(item.postExcerpt){
-        const excerpt=document.createElement('p');
-        excerpt.textContent=item.postExcerpt;
-        body.appendChild(excerpt);
+    const logoBase='https://static.draft5.gg/';
+    const TZ='America/Sao_Paulo';
+    const dateFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    function isTba(team){return !team||!team.teamName||team.teamName.toUpperCase()==='TBA';}
+    function teamRow(team,score){
+      const row=document.createElement('div');
+      row.className='match-team';
+      if(isTba(team)){
+        const tba=document.createElement('span');
+        tba.className='match-team-tba';
+        tba.textContent='A definir';
+        row.appendChild(tba);
+      }else{
+        const img=document.createElement('img');
+        img.src=logoBase+team.teamLogo;
+        img.alt='';
+        img.loading='lazy';
+        img.decoding='async';
+        img.addEventListener('error',()=>{img.remove();});
+        row.appendChild(img);
+        const name=document.createElement('span');
+        name.className='match-team-name';
+        name.textContent=team.teamName;
+        row.appendChild(name);
       }
-      if(item.postSlug){
-        const link=document.createElement('a');
-        link.className='news-more';
-        link.href='https://draft5.gg/noticia/'+encodeURIComponent(item.postSlug);
-        link.target='_blank';
-        link.rel='noopener noreferrer';
-        link.dataset.action='draft5_news';
-        link.dataset.placement='draft5';
-        link.textContent='Ver mais';
-        body.appendChild(link);
+      const pts=document.createElement('b');
+      pts.className='match-team-score';
+      pts.textContent=isTba(team)?'–':score;
+      row.appendChild(pts);
+      return row;
+    }
+    function buildCard(m){
+      const a=document.createElement('a');
+      a.className='match-card';
+      a.href='https://draft5.gg/partida/'+m.matchId;
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      a.dataset.action='draft5_match';
+      a.dataset.placement='draft5';
+      const top=document.createElement('div');
+      top.className='match-card-top';
+      const tourn=document.createElement('span');
+      tourn.className='match-tournament';
+      tourn.textContent=(m.tournament&&m.tournament.tournamentName)||'Draft5';
+      top.appendChild(tourn);
+      const md=document.createElement('span');
+      md.className='match-md';
+      md.textContent='MD'+(m.bestOf||3);
+      top.appendChild(md);
+      a.appendChild(top);
+      const teams=document.createElement('div');
+      teams.className='match-teams';
+      teams.appendChild(teamRow(m.teamA,m.seriesScoreA));
+      teams.appendChild(teamRow(m.teamB,m.seriesScoreB));
+      a.appendChild(teams);
+      const bottom=document.createElement('div');
+      bottom.className='match-card-bottom';
+      if(m.matchParticularity){
+        const phase=document.createElement('span');
+        phase.className='match-phase';
+        phase.textContent=String(m.matchParticularity).split('<br>')[0].trim();
+        bottom.appendChild(phase);
       }
-      article.appendChild(body);
-      return article;
+      const meta=document.createElement('span');
+      meta.className='match-meta';
+      const now=Date.now()/1000;
+      if(m.isFinished===0&&m.matchDate<=now){
+        const live=document.createElement('span');
+        live.className='match-live';
+        live.textContent='AO VIVO';
+        meta.appendChild(live);
+      }else if(m.matchDate){
+        const time=document.createElement('time');
+        time.dateTime=new Date(m.matchDate*1000).toISOString();
+        time.textContent=dateFmt.format(new Date(m.matchDate*1000));
+        meta.appendChild(time);
+      }
+      if(m.isStreamed===1&&m.mainStream&&m.mainStream.streamInternal){
+        const stream=document.createElement('span');
+        stream.className='match-stream';
+        stream.textContent=m.mainStream.streamInternal;
+        meta.appendChild(stream);
+      }
+      bottom.appendChild(meta);
+      a.appendChild(bottom);
+      return a;
     }
     function render(items){
-      const filtered=items.filter(item=>{
-        const meta=item&&item.meta||{};
-        const tournaments=String(meta.post_tournaments||'').split(',').map(t=>t.trim());
-        return tournaments.indexOf(TOURNAMENT)!==-1;
-      });
-      const hasImage=item=>item&&item.postImage&&item.postTitle&&item.postSlug;
-      let cards=filtered.filter(hasImage).slice(0,MAX_CARDS);
-      if(cards.length<MIN_FILTERED){
-        const extra=items.filter(item=>hasImage(item)&&filtered.indexOf(item)===-1);
-        cards=cards.concat(extra.slice(0,MAX_CARDS-cards.length));
-      }
+      const cards=items.filter(m=>m&&m.matchId).slice(0,MAX_CARDS);
       if(!cards.length)return;
-      cards.forEach(item=>rail.appendChild(buildCard(item)));
+      cards.forEach(m=>rail.appendChild(buildCard(m)));
       section.hidden=false;
       rail.classList.add('is-visible');
+      buildControls();
     }
-    fetch('/d5/news?page=1&amount=20',{headers:{Accept:'application/json'}})
+    function scrollBy(dir){
+      const card=rail.querySelector('.match-card');
+      const step=card?card.offsetWidth+18:320;
+      rail.scrollBy({left:dir*step,behavior:'smooth'});
+    }
+    function buildControls(){
+      const prev=document.createElement('button');
+      prev.type='button';prev.className='rail-arrow rail-prev';prev.setAttribute('aria-label','Partidas anteriores');prev.textContent='‹';
+      const next=document.createElement('button');
+      next.type='button';next.className='rail-arrow rail-next';next.setAttribute('aria-label','Próximas partidas');next.textContent='›';
+      prev.addEventListener('click',()=>scrollBy(-1));
+      next.addEventListener('click',()=>scrollBy(1));
+      const dots=document.createElement('div');
+      dots.className='rail-dots';
+      dots.setAttribute('aria-hidden','true');
+      const cards=rail.querySelectorAll('.match-card');
+      cards.forEach((_,i)=>{
+        const dot=document.createElement('span');
+        dot.className='rail-dot'+(i===0?' is-active':'');
+        dots.appendChild(dot);
+      });
+      const dotEls=[...dots.children];
+      function updateDots(){
+        const center=rail.scrollLeft+rail.clientWidth/2;
+        let best=0,bd=Infinity;
+        cards.forEach((c,i)=>{
+          const cc=c.offsetLeft+c.offsetWidth/2;
+          const d=Math.abs(cc-center);
+          if(d<bd){bd=d;best=i;}
+        });
+        dotEls.forEach((d,i)=>d.classList.toggle('is-active',i===best));
+      }
+      rail.addEventListener('scroll',updateDots,{passive:true});
+      wrap.appendChild(prev);wrap.appendChild(next);wrap.appendChild(dots);
+      wrap.classList.add('has-controls');
+    }
+    fetch('/d5/matches?page=1&amount=10&finished=0&tournament=1801',{headers:{Accept:'application/json'}})
       .then(res=>{if(!res.ok)throw new Error('draft5 '+res.status);return res.json();})
       .then(payload=>{
-        const items=payload&&payload.data&&payload.data.news;
+        const items=payload&&payload.data&&payload.data.list;
         if(Array.isArray(items))render(items);
       })
       .catch(()=>{section.hidden=true;});
