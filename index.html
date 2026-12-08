@@ -22,7 +22,7 @@
   <link rel="icon" href="assets/flame.webp" type="image/webp">
   <link rel="preload" href="assets/hero-seal.webp" as="image">
   <link rel="stylesheet" href="styles.css?v=20261207g">
-  <script src="app.js?v=20261207g" defer></script>
+  <script src="app.js?v=20261208a" defer></script>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NHZ4HHC&l=dataLayerCrossTracking" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -89,8 +89,8 @@
 
     <section class="tribute section-space" id="homenagens" aria-labelledby="tribute-title">
       <div class="container tribute-grid">
-        <div class="tribute-copy reveal"><p class="eyebrow">A história também está no mapa</p><h2 id="tribute-title">Tributo<br><span class="gold-text">em altar.</span></h2><p class="serif-lead">Um encontro com o legado,<br>no coração da Inferno.</p><p>No altar da Inferno, uma homenagem celebra o novo capítulo da história de FalleN. Passe por lá e continue explorando: Overpass, Train e Cobble também escondem easter eggs para você descobrir.</p><button class="text-link" type="button" id="open-tribute">Ver a homenagem de perto</button><img class="inferno-plan" src="assets/inferno-map.webp" width="426" height="431" alt="Planta de Inferno" loading="lazy" decoding="async"></div>
-        <figure class="tribute-media reveal"><div class="tribute-picture"><img src="assets/inferno-tribute.webp" width="1672" height="941" alt="Homenagem a FalleN instalada sobre as portas do altar de Inferno, integrada à luz e à arquitetura do mapa" loading="lazy" decoding="async"></div><figcaption><span>Inferno</span><span>Encontre a homenagem no altar.</span></figcaption></figure>
+        <div class="tribute-copy reveal"><p class="eyebrow">A história também está no mapa</p><h2 id="tribute-title">Tributo<br><span class="gold-text">em altar.</span></h2><p class="serif-lead">Um encontro com o legado,<br>no coração da Inferno.</p><p id="tribute-body">No altar da Inferno, uma homenagem celebra o novo capítulo da história de FalleN. A estreia é junto dos playoffs do Major: quando FalleN entrar no servidor, o altar entra em jogo também. E a exploração continua em Overpass, Train e Cobble, que escondem outros easter eggs para você descobrir.</p><button class="text-link" type="button" id="open-tribute">Ver a homenagem de perto</button><img class="inferno-plan" src="assets/inferno-map.webp" width="426" height="431" alt="Planta de Inferno" loading="lazy" decoding="async"></div>
+        <figure class="tribute-media reveal"><div class="tribute-picture"><img src="assets/inferno-tribute.webp" width="1672" height="941" alt="Homenagem a FalleN instalada sobre as portas do altar de Inferno, integrada à luz e à arquitetura do mapa" loading="lazy" decoding="async"></div><figcaption><span>Inferno</span><span id="tribute-caption">Estreia nos playoffs do Major.</span></figcaption></figure>
       </div>
       <div class="container rotation">
         <div class="rotation-heading reveal"><h3>Os mapas que fizeram história.</h3><p>Inferno, Overpass, Train e Cobble em destaque nos servidores durante a campanha.</p></div>
@@ -122,7 +122,7 @@
     </section>
   </main>
   <footer class="site-footer"><div class="container footer-inner"><img class="gc-logo" src="assets/gc-logo-gold.webp" width="280" height="43" alt="Gamers Club" loading="lazy"><p>Uma homenagem da Gamers Club a FalleN.</p><img class="fallen-logo" src="assets/fallen-logo-gold.webp" width="181" height="56" alt="FalleN" loading="lazy"></div></footer>
-  <dialog id="tribute-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">O tributo no altar da Inferno</h2><button id="close-tribute" type="button">Fechar</button></div><img src="assets/inferno-tribute.webp" width="1672" height="941" alt="Vista completa do tributo a FalleN no altar de Inferno"><p>Entre na Inferno e encontre essa homenagem dentro do mapa.</p></dialog>
+  <dialog id="tribute-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">O tributo no altar da Inferno</h2><button id="close-tribute" type="button">Fechar</button></div><img src="assets/inferno-tribute.webp" width="1672" height="941" alt="Vista completa do tributo a FalleN no altar de Inferno"><p id="tribute-dialog-text">A homenagem estreia dentro da Inferno junto dos playoffs do Major.</p></dialog>
   <script>
   (function (w, d) {
     /* Fallback GTM: re-injeta os dois containers se o head for removido */

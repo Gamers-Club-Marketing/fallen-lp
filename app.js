@@ -38,6 +38,18 @@
   document.getElementById('close-tribute').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   dialog.addEventListener('close',()=>openDialog.focus());
+  /* Tributo em altar: o HTML sai com os textos de teaser. A partir de
+     ALTAR_LIVE_AT (estreia da homenagem, fim de quinta 10/12 em SP) o JS
+     restaura os textos definitivos sem precisar de novo deploy. */
+  const ALTAR_LIVE_AT='2026-12-11T00:00:00-03:00';
+  if(Date.parse(ALTAR_LIVE_AT)<=Date.now()){
+    const tributeBody=document.getElementById('tribute-body');
+    const tributeCaption=document.getElementById('tribute-caption');
+    const tributeDialogText=document.getElementById('tribute-dialog-text');
+    if(tributeBody)tributeBody.textContent='No altar da Inferno, uma homenagem celebra o novo capítulo da história de FalleN. Passe por lá e continue explorando: Overpass, Train e Cobble também escondem easter eggs para você descobrir.';
+    if(tributeCaption)tributeCaption.textContent='Encontre a homenagem no altar.';
+    if(tributeDialogText)tributeDialogText.textContent='Entre na Inferno e encontre essa homenagem dentro do mapa.';
+  }
   /* Carrossel de partidas do PGL Major Singapore (tournament 1801) da Draft5.
      O fetch vai para /d5/ same-origin, proxado pelo nginx para api.draft5.gg
      (a API nao envia CORS). Se falhar ou vier vazia, a secao fica oculta. */
